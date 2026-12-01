@@ -7,7 +7,7 @@ import com.google.gson.JsonParser;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
 import com.mojang.authlib.properties.PropertyMap;
-import com.mojang.authlib.yggdrasil.ProfileResult;
+import com.mojang.authlib.services.ProfileResult;
 import instructions.Actions;
 import io.netty.channel.ChannelFutureListener;
 import io.netty.channel.ChannelHandlerContext;
@@ -27,6 +27,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.PositionMoveRotation;
 import net.minecraft.world.entity.player.ChatVisiblity;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
@@ -193,7 +194,8 @@ public class FakePlayerManager {
 		if(packet instanceof BundlePacket<?> bundle) {
 			for(Packet<?> sub : bundle.subPackets()) answer(fake, sub);
 		} else if(packet instanceof ClientboundPlayerPositionPacket position) {
-			reply(fake, new ServerboundAcceptTeleportationPacket(position.id()));
+			PositionMoveRotation absolute = PositionMoveRotation.calculateAbsolute(PositionMoveRotation.of(fake), position.change(), position.relatives());
+			reply(fake, new ServerboundAcceptTeleportationPacket(position.id(), absolute.position().x, absolute.position().y, absolute.position().z, absolute.yRot(), absolute.xRot()));
 		} else {
 			// A client lets go of every key when a screen opens (KeyMapping.releaseAll in setScreen).
 			if(SpectatorSync.opensScreen(packet) && !instructions.Actions.getActiveInput(fake.getUUID()).isEmpty()) {

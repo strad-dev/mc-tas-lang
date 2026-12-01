@@ -8,6 +8,7 @@ import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.PositionMoveRotation;
+import net.minecraft.world.entity.UpdateInterval;
 import net.minecraft.world.phys.Vec3;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -240,7 +241,7 @@ public class Spectate implements CommandExecutor {
 			ServerPlayer nmsSpectator = craftSpectator.getHandle();
 			ServerPlayer nmsFake = craftFake.getHandle();
 
-			ServerEntity entry = new ServerEntity(nmsFake.level(), nmsFake, 0, false, new ServerEntity.Synchronizer() {
+			ServerEntity entry = new ServerEntity(nmsFake.level(), nmsFake, UpdateInterval.NEVER, false, new ServerEntity.Synchronizer() {
 				@Override public void sendToTrackingPlayers(@NonNull Packet<? super ClientGamePacketListener> packet) {}
 				@Override public void sendToTrackingPlayersAndSelf(@NonNull Packet<? super ClientGamePacketListener> packet) {}
 				@Override public void sendToTrackingPlayersFiltered(@NonNull Packet<? super ClientGamePacketListener> packet, @NonNull Predicate<ServerPlayer> filter) {}

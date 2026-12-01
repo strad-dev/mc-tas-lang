@@ -20,7 +20,7 @@ public class Archer extends Actions {
 			case "all", "clear" -> startAt(-120.5, 71, -183.5, 0f, 0f);
 			case "maxor", "boss" -> startAt(73.5, 221, 14.5, 0f, 0f);
 			case "storm" -> startAt(46.020, 169, 53.502, 90f, 0f);
-			case "goldor" -> startAt(63.487, 127, 36.068, -75f, -50f);
+			case "goldor" -> startAt(63.487, 127, 36.068, -75f, -35f);
 			case "necron" -> startAt(54.6, 105, 27.3, 180f, -6f);
 			case "witherking" -> startAt(22.626, 6, 59.644, 90f, 0f);
 		}
@@ -283,7 +283,7 @@ public class Archer extends Actions {
 		at(639).move("");
 		at(643).move("WP");
 		at(670).turnHead(120f, 0f);
-		at(672).swapItems(5, 32).swapItems(18, 39).swapItems(19, 38).swapItems(20, 37).swapItems(21, 36).turnHead(-74.5f, -50f); // equip thermodynamic
+		at(672).swapItems(5, 32).swapItems(18, 39).swapItems(19, 38).swapItems(20, 37).swapItems(21, 36).turnHead(-74.5f, -35f); // equip thermodynamic
 		if(doContinue) {
 			at(740).dropItem(false);
 			at(764).rightClick();
@@ -408,15 +408,15 @@ public class Archer extends Actions {
 		at(1).clickGui(LEAP_HEAL);
 		at(2).swapItems(5, 32);
 		at(3).setHotbarSlot(5).rightClick();
-		at(99).aimTerminatorAtNearestEnemy().stopRightClick();
+		at(99).turnHead(180f, -20f).stopRightClick();
 		at(100).rightClick();
-		at(102).stopRightClick();
-		at(103).rightClick();
-		at(105).stopRightClick();
-		at(106).swapItems(5, 32).turnHead(180f, 90f).move("J").leftClick();
-		at(107).move("SN").leftClick();
-		at(108).move("");
-		at(109).useSpeedLoadout();
+		at(103).stopRightClick();
+		at(104).rightClick();
+		at(107).stopRightClick();
+		at(108).swapItems(5, 32).turnHead(180f, 90f).move("J").leftClick();
+		at(109).move("SN").leftClick();
+		at(110).move("");
+		at(111).useSpeedLoadout();
 		at(323).turnHead(74f, 0f).move("WDP");
 		at(337).turnHead(119f, 0f).move("WPJ");
 		at(338).turnHead(74f, 0f).move("WDP");

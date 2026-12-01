@@ -120,7 +120,7 @@
         <dependency>
             <groupId>ca.bkaw</groupId>
             <artifactId>paper-nms</artifactId>
-            <version>26.2.build.129-stable</version>
+            <version>26.3.build.263-stable</version>
             <scope>provided</scope>
         </dependency>
     </dependencies>

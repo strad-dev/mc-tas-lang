@@ -5,6 +5,7 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
 import net.minecraft.server.level.ServerEntity;
+import net.minecraft.world.entity.UpdateInterval;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
@@ -41,7 +42,7 @@ public class FakeJoinListener implements Listener {
 				ServerPlayer npc = ((CraftPlayer) fake).getHandle();
 				ServerLevel world = ((CraftWorld) Objects.requireNonNull(fake.getWorld())).getHandle();
 
-				ServerEntity entry = new ServerEntity(world, npc, 0, false,
+				ServerEntity entry = new ServerEntity(world, npc, UpdateInterval.NEVER, false,
 						new ServerEntity.Synchronizer() {
 							@Override
 							public void sendToTrackingPlayers(Packet<? super ClientGamePacketListener> packet) {

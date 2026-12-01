@@ -144,7 +144,7 @@ public class Actions {
 			serverPlayer.zza = 0.0F;
 			serverPlayer.setJumping(false);
 			serverPlayer.setDeltaMovement(Vec3.ZERO);
-			serverPlayer.hurtMarked = true;
+			serverPlayer.syncVelocity = true;
 		}
 	}
 
@@ -713,7 +713,7 @@ public class Actions {
 
 		ServerPlayer serverPlayer = cp.getHandle();
 
-		ServerboundSwingPacket swingPacket = new ServerboundSwingPacket(InteractionHand.MAIN_HAND);
+		ServerboundPunchPacket swingPacket = ServerboundPunchPacket.INSTANCE;
 		send(swingPacket);
 
 		// Vanilla's crosshair pick raytraces blocks first and caps the entity ray at the block
@@ -855,8 +855,8 @@ public class Actions {
 		if(!(player instanceof CraftPlayer craftPlayer) || !player.isOnline()) return;
 		if(!(packet instanceof ServerboundContainerClickPacket click && click.containerId() == 0)) closeInventory();
 		// Paper's decoder stamps these and its spam limiter reads the stamp; left at 0, every use after the 8th is dropped.
-		if(packet instanceof ServerboundUseItemPacket use) use.timestamp = System.currentTimeMillis();
-		if(packet instanceof ServerboundUseItemOnPacket useOn) useOn.timestamp = System.currentTimeMillis();
+		if(packet instanceof ServerboundUseItemPacket use) packet = new ServerboundUseItemPacket(use.hand(), use.sequence(), use.yRot(), use.xRot(), System.currentTimeMillis());
+		if(packet instanceof ServerboundUseItemOnPacket useOn) packet = new ServerboundUseItemOnPacket(useOn.hand(), useOn.hitResult(), useOn.sequence(), System.currentTimeMillis());
 
 		TASUtils.debug(TASUtils.DebugType.CLIENT, player, player.getName() + " " + describe(packet) + (TASUtils.isSuperVerbose() ? (" at " + TASUtils.round(player.getLocation().getX(), 3) + " " + TASUtils.round(player.getLocation().getY(), 5) + " " + TASUtils.round(player.getLocation().getZ(), 3) + " " + player.getLocation().getYaw() + " " + player.getLocation().getPitch()) : ""));
 		if(FakePlayerManager.receive(player, packet)) return;

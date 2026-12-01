@@ -22,26 +22,37 @@ import net.minecraft.network.protocol.game.ServerboundRenameItemPacket;
 import net.minecraft.network.protocol.game.ServerboundSelectTradePacket;
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
 import net.minecraft.network.protocol.game.ServerboundSignUpdatePacket;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerCommonPacketListenerImpl;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 import commands.Spectate;
+import plugin.SpectatorSync;
 
 import java.lang.reflect.Field;
 import java.util.ArrayDeque;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class SpectatorPacketInterceptor extends ChannelDuplexHandler {
 	private static final String NAME = "tas_spectator";
 	private static final Map<Player, SpectatorPacketInterceptor> INSTANCES = new ConcurrentHashMap<>();
+	private static final Set<Packet<?>> MIRRORED = Collections.newSetFromMap(Collections.synchronizedMap(new IdentityHashMap<>()));
 	private final Player player;
 
 	public SpectatorPacketInterceptor(Player player) {
 		this.player = player;
+	}
+
+	/** A fake's inventory sent by {@code SpectatorSync}, so {@link #write} lets it through. */
+	public static void markMirrored(Packet<?> packet) {
+		MIRRORED.add(packet);
 	}
 
 	public static void install(Player p) {
@@ -153,14 +164,17 @@ public class SpectatorPacketInterceptor extends ChannelDuplexHandler {
 			promise.trySuccess();
 			return;
 		}
-		if(msg instanceof ClientboundContainerSetContentPacket pkt && pkt.containerId() == 0) {
+		if(msg instanceof ClientboundContainerSetContentPacket pkt && pkt.containerId() == 0 && !MIRRORED.remove(pkt)) {
+			// The watcher's own inventory: resend the fake's instead. Its stacks are read on the main thread, since
+			// building it here raced the server editing them mid-encode and crashed the client's decoder.
 			Player fakePlayer = Spectate.getSpectatorMap().get(player);
-			if(fakePlayer instanceof CraftPlayer craftFake) {
-				ServerPlayer nmsFake = craftFake.getHandle();
-				msg = new ClientboundContainerSetContentPacket(
-					0, pkt.stateId(),
-					nmsFake.inventoryMenu.getItems(), nmsFake.containerMenu.getCarried()
-				);
+			if(fakePlayer != null) {
+				promise.trySuccess();
+				MinecraftServer.getServer().execute(() -> {
+					if(Spectate.getSpectatorMap().get(player) == fakePlayer) SpectatorSync.forceFullInventorySync(fakePlayer, Set.of(player));
+					else ((CraftPlayer) player).getHandle().inventoryMenu.sendAllDataToRemote();
+				});
+				return;
 			}
 		}
 		super.write(ctx, msg, promise);

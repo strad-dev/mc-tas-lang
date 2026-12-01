@@ -118,8 +118,10 @@ public class SpectatorSync {
 				AbstractContainerMenu targetMenu = targetHandle.inventoryMenu;
 				ClientboundContainerSetContentPacket pkt = new ClientboundContainerSetContentPacket(
 					targetMenu.containerId, targetMenu.incrementStateId(),
-					sourceHandle.inventoryMenu.getItems(), sourceHandle.containerMenu.getCarried()
+					sourceHandle.inventoryMenu.getItems().stream().map(net.minecraft.world.item.ItemStack::copy).toList(),
+					sourceHandle.containerMenu.getCarried().copy()
 				);
+				nms.SpectatorPacketInterceptor.markMirrored(pkt);
 				targetHandle.connection.send(pkt);
 			}
 		}
@@ -127,7 +129,7 @@ public class SpectatorSync {
 
 	public static void syncHand(Player fake) {
 		ServerPlayer npc = ((CraftPlayer) fake).getHandle();
-		net.minecraft.world.item.ItemStack handStack = npc.getInventory().getSelectedItem();
+		net.minecraft.world.item.ItemStack handStack = npc.getInventory().getSelectedItem().copy();
 
 		ClientboundSetEquipmentPacket equipPkt = new ClientboundSetEquipmentPacket(npc.getId(), List.of(Pair.of(EquipmentSlot.MAINHAND, handStack)));
 		TASUtils.broadcastPacket(equipPkt);
